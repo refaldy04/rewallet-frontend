@@ -1,4 +1,5 @@
 "use client";
+
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Alert, Button, TextField } from "@mui/material";
@@ -9,51 +10,81 @@ import type { Transaction } from "@/lib/types";
 import { useWallet } from "./wallet-shell";
 import { Icon, LinkButton, PageHead, Panel } from "./ui";
 import LiveTopup from "./live-topup";
+
 export default function Topup({ topupId }: { topupId?: string }) {
   const { demo, profile } = useWallet();
-  if (demo) return <DemoTopup />;
-  return <LiveTopup key={profile?.id} userId={profile?.id} topupId={topupId} />;
+
+  if (demo) {
+    return <DemoTopup />;
+  }
+
+  return (
+    <LiveTopup
+      key={profile?.id}
+      userId={profile?.id}
+      topupId={topupId}
+    />
+  );
 }
+
 function DemoTopup() {
-  const { profile, demo, refresh } = useWallet(),
-    router = useRouter();
-  const [amount, setAmount] = useState("100000"),
-    [busy, setBusy] = useState(false),
-    [error, setError] = useState(""),
-    [uncertain, setUncertain] = useState(false);
-  const intent = useRef({ key: "", amount: 0 }),
-    locked = useRef(false);
+  const { profile, demo, refresh } = useWallet();
+  const router = useRouter();
+
+  const [amount, setAmount] = useState("100000");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [uncertain, setUncertain] = useState(false);
+
+  const intent = useRef({ key: "", amount: 0 });
+  const locked = useRef(false);
+
   const n = Number(amount);
+
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (locked.current || uncertain) return;
+
+    if (locked.current || uncertain) {
+      return;
+    }
+
     setError("");
+
     try {
       amountValue(amount);
     } catch (e) {
       setError((e as Error).message);
+
       return;
     }
+
     locked.current = true;
     setBusy(true);
-    if (!intent.current.key || intent.current.amount !== n)
+
+    if (!intent.current.key || intent.current.amount !== n) {
       intent.current = { key: crypto.randomUUID(), amount: n };
+    }
+
     try {
       const t = await api<Transaction>("topup", "POST", {
         amount: n,
         key: intent.current.key,
       });
+
       await refresh();
       router.push("/transactions/" + encodeURIComponent(t.id));
     } catch (e) {
       setError((e as Error).message);
-      if (e instanceof RequestError && e.code === "UNCERTAIN")
+
+      if (e instanceof RequestError && e.code === "UNCERTAIN") {
         setUncertain(true);
+      }
     } finally {
       setBusy(false);
       locked.current = false;
     }
   }
+
   return (
     <>
       <PageHead
@@ -64,7 +95,10 @@ function DemoTopup() {
       <div className="topup-layout">
         <Panel>
           <h2 className="mb-7">Nominal isi saldo</h2>
-          <form className="form-stack" onSubmit={submit}>
+          <form
+            className="form-stack"
+            onSubmit={submit}
+          >
             <TextField
               label="Nominal isi saldo (Rp)"
               className="amount-field"
@@ -111,7 +145,10 @@ function DemoTopup() {
               <Alert severity={uncertain ? "warning" : "error"}>{error}</Alert>
             )}
             {uncertain ? (
-              <LinkButton variant="contained" href="/activity">
+              <LinkButton
+                variant="contained"
+                href="/activity"
+              >
                 Periksa status di Aktivitas
               </LinkButton>
             ) : (

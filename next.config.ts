@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+
 const aliases: Record<string, string> = {
   "/search-receiver": "/transfer",
   "/input-amount": "/transfer",
@@ -15,6 +16,7 @@ const aliases: Record<string, string> = {
   "/confirm-email": "/forgot-password",
   "/reset-password": "/forgot-password",
 };
+
 const config: NextConfig = {
   poweredByHeader: false,
   async redirects() {
@@ -46,4 +48,5 @@ const config: NextConfig = {
     ];
   },
 };
+
 export default config;

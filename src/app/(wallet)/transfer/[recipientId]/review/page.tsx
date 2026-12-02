@@ -1,5 +1,7 @@
 import { TransferReview } from "@/components/transfer";
+
 export const metadata = { title: "Konfirmasi transfer" };
+
 export default async function Page({
   params,
 }: {

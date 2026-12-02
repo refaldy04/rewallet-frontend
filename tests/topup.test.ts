@@ -40,7 +40,9 @@ test("batas top up memakai katalog backend, terpisah dari batas transfer/demo", 
       },
     ],
   });
+
   assert.equal(topupAmountValue("10000000", method), 10000000);
+
   for (const amount of [
     "9999",
     "10000001",
@@ -50,8 +52,10 @@ test("batas top up memakai katalog backend, terpisah dari batas transfer/demo", 
     {},
     NaN,
     Number.MAX_SAFE_INTEGER + 1,
-  ])
+  ]) {
     assert.throws(() => topupAmountValue(amount, method));
+  }
+
   assert.throws(() =>
     normalizeTopupMethods({
       result: [
@@ -76,18 +80,22 @@ test("keberhasilan memerlukan status SUCCEEDED dan ID transaksi; status belum di
     assert.equal(topupSucceeded(payment), false);
     assert.equal(topupFinished(payment), false);
   }
+
   const payment = normalizeTopup(
     receipt({ status: "SUCCEEDED", transaction_id: 42 }),
   );
+
   assert.equal(payment.transactionId, "42");
   assert.equal(topupSucceeded(payment), true);
   assert.equal(topupFinished(payment), true);
   assert.deepEqual(payment.actions, []);
+
   for (const status of ["FAILED", "CANCELED", "EXPIRED"]) {
     const failed = normalizeTopup(receipt({ status }));
     assert.equal(topupFinished(failed), true);
     assert.deepEqual(failed.actions, []);
   }
+
   assert.throws(() => normalizeTopup(receipt({ id: "wrong-id" })), {
     code: "UNCERTAIN",
   });
@@ -131,6 +139,7 @@ test("aksi pembayaran hanya memuat QR atau tautan yang aman dan didukung", () =>
       value: "https://checkout.example/private",
     },
   ];
+
   assert.deepEqual(
     normalizeTopup(receipt({ actions })).actions.map((a) => a.descriptor),
     ["WEB_URL", "DEEPLINK_URL", "QR_STRING"],
@@ -144,16 +153,20 @@ test("pemulihan permintaan menyimpan kunci, payload dan ID yang sama; data rusak
     channelCode: "DANA",
     id: randomUUID(),
   };
+
   assert.deepEqual(readTopupIntent(JSON.stringify(intent)), intent);
+
   assert.deepEqual(
     readTopupIntent(JSON.stringify({ ...intent, id: undefined })),
     { key: intent.key, amount: 25000, channelCode: "DANA" },
   );
+
   for (const raw of [
     null,
     "not-json",
     JSON.stringify({ ...intent, amount: -1 }),
     JSON.stringify({ ...intent, id: "invalid" }),
-  ])
+  ]) {
     assert.equal(readTopupIntent(raw), null);
+  }
 });

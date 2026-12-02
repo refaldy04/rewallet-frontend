@@ -7,12 +7,14 @@ export class RequestError extends Error {
     super(message);
   }
 }
+
 export async function api<T>(
   path: string,
   method = "GET",
   body?: unknown,
 ): Promise<T> {
   let response: Response;
+
   try {
     response = await fetch("/api/wallet/" + path, {
       method,
@@ -37,7 +39,9 @@ export async function api<T>(
       0,
     );
   }
+
   let data;
+
   try {
     data = await response.json();
   } catch {
@@ -47,9 +51,11 @@ export async function api<T>(
       response.status,
     );
   }
+
   if (!response.ok) {
     if (response.status === 401 && !path.startsWith("auth/")) {
       sessionStorage.removeItem("rewallet-draft");
+
       window.dispatchEvent(
         new CustomEvent("rewallet-navigate", {
           detail:
@@ -58,15 +64,19 @@ export async function api<T>(
         }),
       );
     }
-    if (data.code === "ONBOARDING")
+
+    if (data.code === "ONBOARDING") {
       window.dispatchEvent(
         new CustomEvent("rewallet-navigate", { detail: "/onboarding/pin" }),
       );
+    }
+
     throw new RequestError(
       data.message ?? "Permintaan gagal.",
       data.code ?? "REQUEST_FAILED",
       response.status,
     );
   }
+
   return data as T;
 }

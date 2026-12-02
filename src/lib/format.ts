@@ -7,8 +7,10 @@ export function money(value: number | null | undefined) {
       }).format(value)
     : "Belum tersedia";
 }
+
 export function dateTime(value: string) {
   const date = new Date(value);
+
   return Number.isNaN(date.getTime())
     ? "Waktu belum tersedia"
     : new Intl.DateTimeFormat("id-ID", {
@@ -17,6 +19,7 @@ export function dateTime(value: string) {
         timeZone: "Asia/Jakarta",
       }).format(date) + " WIB";
 }
+
 export function initials(name: string) {
   return name
     .split(" ")

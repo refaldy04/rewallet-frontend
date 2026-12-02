@@ -1,4 +1,5 @@
 "use client";
+
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -6,6 +7,7 @@ import { Alert, Button, InputAdornment, TextField } from "@mui/material";
 import { api } from "@/lib/client";
 import { safeReturnTo } from "@/lib/validation";
 import { Brand, Icon } from "./ui";
+
 type Mode = "login" | "register" | "recovery" | "reset";
 
 export function SecretField({
@@ -101,24 +103,34 @@ export default function AuthForm({
   connected?: boolean;
   token?: string;
 }) {
-  const router = useRouter(),
-    search = useSearchParams();
-  const [busy, setBusy] = useState(false),
-    [error, setError] = useState(""),
-    [message, setMessage] = useState("");
+  const router = useRouter();
+  const search = useSearchParams();
+
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
+
   const [eyebrow, title, description, submit] = copy[mode];
-  
+
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (busy) return;
-    const form = new FormData(event.currentTarget);
-    if (mode === "reset" && form.get("password") !== form.get("confirm")) {
-      setError("Konfirmasi password belum sama.");
+
+    if (busy) {
       return;
     }
+
+    const form = new FormData(event.currentTarget);
+
+    if (mode === "reset" && form.get("password") !== form.get("confirm")) {
+      setError("Konfirmasi password belum sama.");
+
+      return;
+    }
+
     setBusy(true);
     setError("");
     setMessage("");
+
     try {
       const result = await api<{ pinSet?: boolean; message?: string }>(
         "auth/" + mode,
@@ -130,29 +142,39 @@ export default function AuthForm({
           token,
         },
       );
+
       if (mode === "login") {
         sessionStorage.removeItem("rewallet-draft");
+
         router.replace(
           result.pinSet
             ? safeReturnTo(search.get("returnTo"))
             : "/onboarding/pin",
         );
+
         router.refresh();
-      } else if (mode === "register" || mode === "reset")
+      } else if (mode === "register" || mode === "reset") {
         router.replace(
           "/login?notice=" + (mode === "register" ? "registered" : "reset"),
         );
-      else setMessage(result.message ?? "Periksa kotak masuk emailmu.");
+      } else {
+        setMessage(result.message ?? "Periksa kotak masuk emailmu.");
+      }
     } catch (e) {
       setError((e as Error).message);
     } finally {
       setBusy(false);
     }
   }
+
   async function openDemo() {
-    if (busy) return;
+    if (busy) {
+      return;
+    }
+
     setBusy(true);
     setError("");
+
     try {
       await api("auth/demo", "POST", {});
       sessionStorage.removeItem("rewallet-draft");
@@ -163,6 +185,7 @@ export default function AuthForm({
       setBusy(false);
     }
   }
+
   return (
     <div className="auth-form">
       <div className="auth-mobile-brand">
@@ -172,24 +195,36 @@ export default function AuthForm({
       <h1>{title}</h1>
       <p>{description}</p>
       {search.get("notice") === "registered" && (
-        <Alert severity="success" className="mb-6">
+        <Alert
+          severity="success"
+          className="mb-6"
+        >
           Akun berhasil dibuat. Silakan masuk.
         </Alert>
       )}
       {search.get("notice") === "reset" && (
-        <Alert severity="success" className="mb-6">
+        <Alert
+          severity="success"
+          className="mb-6"
+        >
           Password berhasil diperbarui. Silakan masuk.
         </Alert>
       )}
       {!connected && (
-        <Alert severity="info" className="mb-6">
+        <Alert
+          severity="info"
+          className="mb-6"
+        >
           Layanan akun belum terhubung.
           {demoEnabled
             ? " Coba tampilan dan alurnya melalui akun demo di bawah."
             : " Silakan kembali setelah layanan tersedia."}
         </Alert>
       )}
-      <form className="form-stack" onSubmit={handleSubmit}>
+      <form
+        className="form-stack"
+        onSubmit={handleSubmit}
+      >
         {mode === "register" && (
           <TextField
             label="Username"
@@ -219,11 +254,17 @@ export default function AuthForm({
           />
         )}
         {mode === "reset" && (
-          <SecretField label="Konfirmasi password baru" name="confirm" />
+          <SecretField
+            label="Konfirmasi password baru"
+            name="confirm"
+          />
         )}
         {mode === "login" && (
           <div className="text-right -mt-2">
-            <Link className="text-link" href="/forgot-password">
+            <Link
+              className="text-link"
+              href="/forgot-password"
+            >
               Lupa password?
             </Link>
           </div>
@@ -266,7 +307,11 @@ export default function AuthForm({
             onClick={() => void openDemo()}
             disabled={busy}
           >
-            Coba akun demo <Icon name="next" className="ml-2" />
+            Coba akun demo{" "}
+            <Icon
+              name="next"
+              className="ml-2"
+            />
           </Button>
           <p className="demo-help">
             Data contoh, tanpa uang nyata.

@@ -1,4 +1,5 @@
 "use client";
+
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -31,49 +32,64 @@ import {
   Steps,
 } from "./ui";
 import { SecretField } from "./auth-form";
+
 const DRAFT = "rewallet-draft";
+
 function parseDraft(
   raw: string | null | undefined,
   recipientId: string,
 ): Draft | null {
   try {
     const d = JSON.parse(raw ?? "null");
+
     if (
       d?.recipientId === recipientId &&
       typeof d.notes === "string" &&
       typeof d.key === "string"
     ) {
       amountValue(d.amount);
+
       return d;
     }
   } catch {}
+
   return null;
 }
+
 function readDraft(recipientId: string) {
   return parseDraft(sessionStorage.getItem(DRAFT), recipientId);
 }
+
 function subscribeDraft(listener: () => void) {
   window.addEventListener("storage", listener);
+
   return () => window.removeEventListener("storage", listener);
 }
+
 function useStoredDraft(recipientId: string) {
   const raw = useSyncExternalStore<string | null | undefined>(
     subscribeDraft,
     () => sessionStorage.getItem(DRAFT),
     () => undefined,
   );
+
   return { draft: parseDraft(raw, recipientId), ready: raw !== undefined };
 }
+
 export function TransferRecipients() {
-  const searchParams = useSearchParams(),
-    router = useRouter();
-  const q = searchParams.get("q") ?? "",
-    page = Math.max(1, Number(searchParams.get("page")) || 1);
+  const searchParams = useSearchParams();
+  const router = useRouter();
+
+  const q = searchParams.get("q") ?? "";
+  const page = Math.max(1, Number(searchParams.get("page")) || 1);
+
   const [query, setQuery] = useState(q);
+
   const { data, loading, error, retry } = useRemote<{
     items: Recipient[];
     pageInfo: PageInfo;
   }>(`recipients?search=${encodeURIComponent(q)}&page=${page}`);
+
   return (
     <>
       <PageHead
@@ -84,7 +100,10 @@ export function TransferRecipients() {
       <div className="narrow">
         <Steps step={1} />
         {searchParams.get("notice") === "draft" && (
-          <Alert severity="info" className="mb-5">
+          <Alert
+            severity="info"
+            className="mb-5"
+          >
             Draft transfer belum lengkap. Pilih penerima untuk melanjutkan.
           </Alert>
         )}
@@ -114,14 +133,20 @@ export function TransferRecipients() {
                 },
               }}
             />
-            <Button type="submit" variant="outlined">
+            <Button
+              type="submit"
+              variant="outlined"
+            >
               Cari
             </Button>
           </form>
           {loading ? (
             <Loading />
           ) : error ? (
-            <ErrorNotice message={error} retry={retry} />
+            <ErrorNotice
+              message={error}
+              retry={retry}
+            />
           ) : data?.items.length ? (
             <div>
               {data.items.map((person) => (
@@ -175,31 +200,40 @@ export function TransferRecipients() {
     </>
   );
 }
+
 export function TransferAmount({ recipientId }: { recipientId: string }) {
-  const router = useRouter(),
-    { profile } = useWallet();
+  const router = useRouter();
+  const { profile } = useWallet();
+
   const {
     data: person,
     loading,
     error,
     retry,
   } = useRemote<Recipient>("recipients/" + encodeURIComponent(recipientId));
+
   const { draft: saved } = useStoredDraft(recipientId);
-  const [enteredAmount, setAmount] = useState<string | null>(null),
-    [enteredNotes, setNotes] = useState<string | null>(null),
-    [validation, setValidation] = useState("");
+
+  const [enteredAmount, setAmount] = useState<string | null>(null);
+  const [enteredNotes, setNotes] = useState<string | null>(null);
+  const [validation, setValidation] = useState("");
+
   const amount = enteredAmount ?? (saved ? String(saved.amount) : "");
   const notes = enteredNotes ?? saved?.notes ?? "";
+
   function submit(e: React.FormEvent) {
     e.preventDefault();
+
     try {
       const value = amountValue(amount, profile?.balance ?? null);
       // A new key represents a newly reviewed intent; Back without changing fields keeps the prior key.
       const old = readDraft(recipientId);
+
       const key =
         old?.amount === value && old?.notes === notes.trim()
           ? old.key
           : crypto.randomUUID();
+
       sessionStorage.setItem(
         DRAFT,
         JSON.stringify({
@@ -209,11 +243,13 @@ export function TransferAmount({ recipientId }: { recipientId: string }) {
           key,
         } satisfies Draft),
       );
+
       router.push(`/transfer/${encodeURIComponent(recipientId)}/review`);
     } catch (e) {
       setValidation((e as Error).message);
     }
   }
+
   return (
     <>
       <PageHead
@@ -227,12 +263,21 @@ export function TransferAmount({ recipientId }: { recipientId: string }) {
           {loading ? (
             <Loading />
           ) : error ? (
-            <ErrorNotice message={error} retry={retry} />
+            <ErrorNotice
+              message={error}
+              retry={retry}
+            />
           ) : (
             person && (
               <>
-                <RecipientCard person={person} change />
-                <form className="form-stack" onSubmit={submit}>
+                <RecipientCard
+                  person={person}
+                  change
+                />
+                <form
+                  className="form-stack"
+                  onSubmit={submit}
+                >
                   <div>
                     <TextField
                       className="amount-field"
@@ -266,7 +311,10 @@ export function TransferAmount({ recipientId }: { recipientId: string }) {
                   />
                   {validation && <Alert severity="error">{validation}</Alert>}
                   <div className="form-end">
-                    <Link className="text-link" href="/transfer">
+                    <Link
+                      className="text-link"
+                      href="/transfer"
+                    >
                       ← Pilih penerima lain
                     </Link>
                     <Button
@@ -287,38 +335,54 @@ export function TransferAmount({ recipientId }: { recipientId: string }) {
     </>
   );
 }
+
 export function TransferReview({ recipientId }: { recipientId: string }) {
-  const router = useRouter(),
-    { profile, demo, refresh } = useWallet();
+  const router = useRouter();
+  const { profile, demo, refresh } = useWallet();
+
   const {
     data: person,
     loading,
     error,
     retry,
   } = useRemote<Recipient>("recipients/" + encodeURIComponent(recipientId));
+
   const { draft, ready } = useStoredDraft(recipientId);
-  const [open, setOpen] = useState(false),
-    [pin, setPin] = useState(""),
-    [busy, setBusy] = useState(false),
-    [message, setMessage] = useState(""),
-    [uncertain, setUncertain] = useState(false);
+
+  const [open, setOpen] = useState(false);
+  const [pin, setPin] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  const [uncertain, setUncertain] = useState(false);
+
   const locked = useRef(false);
   const draftValid = Boolean(draft);
+
   useEffect(() => {
-    if (ready && !draftValid) router.replace("/transfer?notice=draft");
+    if (ready && !draftValid) {
+      router.replace("/transfer?notice=draft");
+    }
   }, [ready, draftValid, router]);
+
   async function send(e: React.FormEvent) {
     e.preventDefault();
-    if (!draft || locked.current || uncertain) return;
+
+    if (!draft || locked.current || uncertain) {
+      return;
+    }
+
     locked.current = true;
     setBusy(true);
     setMessage("");
+
     try {
       amountValue(draft.amount, profile?.balance ?? null);
+
       const transaction = await api<Transaction>("transfer", "POST", {
         ...draft,
         pin,
       });
+
       sessionStorage.removeItem(DRAFT);
       setPin("");
       setOpen(false);
@@ -327,6 +391,7 @@ export function TransferReview({ recipientId }: { recipientId: string }) {
     } catch (e) {
       setMessage((e as Error).message);
       setPin("");
+
       if (e instanceof RequestError && e.code === "UNCERTAIN") {
         setUncertain(true);
         setOpen(false);
@@ -336,6 +401,7 @@ export function TransferReview({ recipientId }: { recipientId: string }) {
       locked.current = false;
     }
   }
+
   return (
     <>
       <PageHead
@@ -349,7 +415,10 @@ export function TransferReview({ recipientId }: { recipientId: string }) {
           {loading || !draft ? (
             <Loading />
           ) : error ? (
-            <ErrorNotice message={error} retry={retry} />
+            <ErrorNotice
+              message={error}
+              retry={retry}
+            />
           ) : (
             person && (
               <>
@@ -373,7 +442,10 @@ export function TransferReview({ recipientId }: { recipientId: string }) {
                   <strong>{draft.notes || "Tanpa catatan"}</strong>
                 </div>
                 {demo && (
-                  <Alert severity="info" className="mt-6">
+                  <Alert
+                    severity="info"
+                    className="mt-6"
+                  >
                     Simulasi tanpa uang nyata. PIN demo awal: 123456.
                   </Alert>
                 )}
@@ -393,7 +465,10 @@ export function TransferReview({ recipientId }: { recipientId: string }) {
                     ← Ubah nominal
                   </Link>
                   {uncertain ? (
-                    <LinkButton href="/activity" variant="contained">
+                    <LinkButton
+                      href="/activity"
+                      variant="contained"
+                    >
                       Periksa aktivitas
                     </LinkButton>
                   ) : (
@@ -448,7 +523,10 @@ export function TransferReview({ recipientId }: { recipientId: string }) {
               autoComplete="off"
             />
             {message && (
-              <Alert severity="error" className="mt-5">
+              <Alert
+                severity="error"
+                className="mt-5"
+              >
                 {message}
               </Alert>
             )}

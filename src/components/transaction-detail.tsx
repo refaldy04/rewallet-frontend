@@ -1,4 +1,5 @@
 "use client";
+
 import { useRemote } from "@/lib/use-remote";
 import { dateTime, money } from "@/lib/format";
 import type { Transaction } from "@/lib/types";
@@ -12,6 +13,7 @@ import {
   Panel,
   StatusPill,
 } from "./ui";
+
 export default function TransactionDetail({ id }: { id: string }) {
   const {
     data: t,
@@ -19,7 +21,9 @@ export default function TransactionDetail({ id }: { id: string }) {
     error,
     retry,
   } = useRemote<Transaction>("transactions/" + encodeURIComponent(id));
+
   const { demo } = useWallet();
+
   return (
     <>
       <PageHead
@@ -33,7 +37,10 @@ export default function TransactionDetail({ id }: { id: string }) {
             <Loading />
           ) : error ? (
             <>
-              <ErrorNotice message={error} retry={retry} />
+              <ErrorNotice
+                message={error}
+                retry={retry}
+              />
               <div className="mt-6">
                 <LinkButton href="/activity">← Kembali ke aktivitas</LinkButton>
               </div>
@@ -41,7 +48,10 @@ export default function TransactionDetail({ id }: { id: string }) {
           ) : (
             t && (
               <>
-                <div className="result-header" role="status">
+                <div
+                  className="result-header"
+                  role="status"
+                >
                   <span className={"result-icon " + t.status}>
                     <Icon
                       name={
@@ -99,7 +109,10 @@ export default function TransactionDetail({ id }: { id: string }) {
                   <strong>{t.notes || "Tanpa catatan"}</strong>
                 </div>
                 <div className="form-end mt-6">
-                  <LinkButton href="/activity" variant="outlined">
+                  <LinkButton
+                    href="/activity"
+                    variant="outlined"
+                  >
                     Lihat aktivitas
                   </LinkButton>
                   {t.status === "pending" ? (
@@ -111,7 +124,10 @@ export default function TransactionDetail({ id }: { id: string }) {
                       Periksa status
                     </LinkButton>
                   ) : (
-                    <LinkButton href="/dashboard" variant="contained">
+                    <LinkButton
+                      href="/dashboard"
+                      variant="contained"
+                    >
                       Kembali ke ringkasan
                     </LinkButton>
                   )}

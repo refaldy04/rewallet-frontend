@@ -10,7 +10,9 @@ const object = (value: unknown): Record<string, unknown> =>
   value && typeof value === "object" && !Array.isArray(value)
     ? (value as Record<string, unknown>)
     : {};
+
 const string = (value: unknown) => (typeof value === "string" ? value : "");
+
 const states = new Set([
   "CREATED",
   "UNKNOWN",
@@ -28,39 +30,52 @@ export function topupIdValue(value: unknown) {
   if (
     typeof value !== "string" ||
     !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(value)
-  )
+  ) {
     throw new AppError("ID isi saldo tidak valid.");
+  }
+
   return value;
 }
 
 export function topupAmountValue(value: unknown, method?: TopupMethod) {
   const amount = Number(value);
+
   if (
     (typeof value !== "number" &&
       (typeof value !== "string" || !/^\d+$/.test(value))) ||
     !Number.isSafeInteger(amount) ||
     amount <= 0
-  )
+  ) {
     throw new AppError("Masukkan nominal dalam rupiah bulat.");
-  if (method && (amount < method.minAmount || amount > method.maxAmount))
+  }
+
+  if (method && (amount < method.minAmount || amount > method.maxAmount)) {
     throw new AppError("Nominal di luar batas metode pembayaran yang dipilih.");
+  }
+
   return amount;
 }
 
 export function normalizeTopupMethods(data: unknown): TopupMethod[] {
   const result = object(data).result;
-  if (!Array.isArray(result))
+
+  if (!Array.isArray(result)) {
     throw new AppError("Daftar metode pembayaran tidak valid.", 502);
+  }
+
   return result.map((value) => {
     const method = object(value);
     const minAmount = topupAmountValue(method.min_amount);
     const maxAmount = topupAmountValue(method.max_amount);
+
     if (
       method.currency !== "IDR" ||
       !/^[A-Z_]{1,50}$/.test(string(method.channel_code)) ||
       minAmount > maxAmount
-    )
+    ) {
       throw new AppError("Metode pembayaran dari layanan tidak valid.", 502);
+    }
+
     return {
       channelCode: string(method.channel_code),
       name: string(method.name) || string(method.channel_code),
@@ -73,6 +88,7 @@ export function normalizeTopupMethods(data: unknown): TopupMethod[] {
 export function topupSucceeded(payment: TopupPayment) {
   return payment.status === "SUCCEEDED" && !!payment.transactionId;
 }
+
 export function topupFinished(payment: TopupPayment) {
   return (
     topupSucceeded(payment) ||
@@ -81,19 +97,28 @@ export function topupFinished(payment: TopupPayment) {
 }
 
 function safeAction(value: unknown): TopupAction | null {
-  const action = object(value),
-    descriptor = string(action.descriptor),
-    content = string(action.value);
-  if (!content || content.length > 16384) return null;
-  if (action.type === "PRESENT_TO_CUSTOMER" && descriptor === "QR_STRING")
+  const action = object(value);
+  const descriptor = string(action.descriptor);
+  const content = string(action.value);
+
+  if (!content || content.length > 16384) {
+    return null;
+  }
+
+  if (action.type === "PRESENT_TO_CUSTOMER" && descriptor === "QR_STRING") {
     return { descriptor, value: content };
+  }
+
   if (
     action.type !== "REDIRECT_CUSTOMER" ||
     !["WEB_URL", "DEEPLINK_URL"].includes(descriptor)
-  )
+  ) {
     return null;
+  }
+
   try {
     const url = new URL(content);
+
     if (
       url.username ||
       url.password ||
@@ -102,8 +127,10 @@ function safeAction(value: unknown): TopupAction | null {
         : !["https:", "dana:", "shopee:", "shopeeid:", "shopeepay:"].includes(
             url.protocol,
           ))
-    )
+    ) {
       return null;
+    }
+
     return {
       descriptor: descriptor as "WEB_URL" | "DEEPLINK_URL",
       value: content,
@@ -115,22 +142,28 @@ function safeAction(value: unknown): TopupAction | null {
 
 export function normalizeTopup(data: unknown): TopupPayment {
   const payment = object(object(data).result);
+
   try {
-    const id = topupIdValue(payment.id),
-      amount = topupAmountValue(payment.amount);
+    const id = topupIdValue(payment.id);
+    const amount = topupAmountValue(payment.amount);
+
     if (
       payment.currency !== "IDR" ||
       !/^[A-Z_]{1,50}$/.test(string(payment.channel_code))
-    )
+    ) {
       throw new Error();
+    }
+
     const status = (
       states.has(string(payment.status)) ? payment.status : "UNKNOWN"
     ) as TopupPayment["status"];
+
     const transactionId =
       typeof payment.transaction_id === "string" ||
       typeof payment.transaction_id === "number"
         ? String(payment.transaction_id) || null
         : null;
+
     return {
       id,
       amount,
@@ -158,13 +191,16 @@ export function normalizeTopup(data: unknown): TopupPayment {
 export function readTopupIntent(raw: string | null): TopupIntent | null {
   try {
     const intent = object(JSON.parse(raw ?? "null"));
+
     if (
       typeof intent.key !== "string" ||
       !/^[a-f0-9-]{36}$/i.test(intent.key) ||
       typeof intent.channelCode !== "string" ||
       !/^[A-Z_]{1,50}$/.test(intent.channelCode)
-    )
+    ) {
       return null;
+    }
+
     return {
       key: intent.key,
       amount: topupAmountValue(intent.amount),

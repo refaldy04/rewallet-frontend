@@ -1,4 +1,5 @@
 "use client";
+
 import Link from "next/link";
 import {
   Button,
@@ -34,6 +35,7 @@ import {
 } from "@mui/icons-material";
 import type { Transaction, Recipient } from "@/lib/types";
 import { dateTime, initials, money } from "@/lib/format";
+
 export const icons = {
   dashboard: GridViewRounded,
   transfer: NorthEastRounded,
@@ -59,6 +61,7 @@ export const icons = {
   mail: MailOutlineRounded,
   shield: ShieldOutlined,
 };
+
 export function Icon({
   name,
   className = "",
@@ -67,21 +70,32 @@ export function Icon({
   className?: string;
 }) {
   const Component = icons[name];
+
   return (
-    <Component className={className} fontSize="small" aria-hidden="true" />
+    <Component
+      className={className}
+      fontSize="small"
+      aria-hidden="true"
+    />
   );
 }
+
 export function LinkButton({
   href,
   children,
   ...props
 }: ButtonProps & { href: string }) {
   return (
-    <Button component={Link} href={href} {...props}>
+    <Button
+      component={Link}
+      href={href}
+      {...props}
+    >
       {children}
     </Button>
   );
 }
+
 export function Brand({ inverse = false }: { inverse?: boolean }) {
   return (
     <Link
@@ -89,13 +103,17 @@ export function Brand({ inverse = false }: { inverse?: boolean }) {
       className={"brand " + (inverse ? "brand-inverse" : "")}
       aria-label="rewallet. beranda"
     >
-      <span className="brand-mark" aria-hidden="true">
+      <span
+        className="brand-mark"
+        aria-hidden="true"
+      >
         r
       </span>
       rewallet.
     </Link>
   );
 }
+
 export function PageHead({
   title,
   subtitle,
@@ -118,6 +136,7 @@ export function PageHead({
     </header>
   );
 }
+
 export function Panel({
   children,
   className = "",
@@ -127,16 +146,32 @@ export function Panel({
 }) {
   return <section className={"panel " + className}>{children}</section>;
 }
+
 export function Loading() {
   return (
-    <div className="space-y-5" aria-label="Memuat data" role="status">
-      <Skeleton variant="rounded" height={54} width="60%" />
-      <Skeleton variant="rounded" height={220} />
-      <Skeleton variant="rounded" height={180} />
+    <div
+      className="space-y-5"
+      aria-label="Memuat data"
+      role="status"
+    >
+      <Skeleton
+        variant="rounded"
+        height={54}
+        width="60%"
+      />
+      <Skeleton
+        variant="rounded"
+        height={220}
+      />
+      <Skeleton
+        variant="rounded"
+        height={180}
+      />
       <span className="sr-only">Memuat data…</span>
     </div>
   );
 }
+
 export function ErrorNotice({
   message,
   retry,
@@ -149,7 +184,11 @@ export function ErrorNotice({
       severity="error"
       action={
         retry && (
-          <Button size="small" color="inherit" onClick={retry}>
+          <Button
+            size="small"
+            color="inherit"
+            onClick={retry}
+          >
             Coba lagi
           </Button>
         )
@@ -159,6 +198,7 @@ export function ErrorNotice({
     </Alert>
   );
 }
+
 export function Empty({
   title = "Belum ada aktivitas.",
   text = "Mulai dengan isi saldo atau kirim uang.",
@@ -176,6 +216,7 @@ export function Empty({
     </div>
   );
 }
+
 export function PersonAvatar({
   name,
   src,
@@ -201,6 +242,7 @@ export function PersonAvatar({
     </Avatar>
   );
 }
+
 export function RecipientCard({
   person,
   change = false,
@@ -216,16 +258,23 @@ export function RecipientCard({
         <p>{person.phone}</p>
       </div>
       {change && (
-        <Link className="text-link ml-auto" href="/transfer">
+        <Link
+          className="text-link ml-auto"
+          href="/transfer"
+        >
           Ubah
         </Link>
       )}
     </div>
   );
 }
+
 export function Steps({ step }: { step: number }) {
   return (
-    <ol className="steps" aria-label="Tahapan transfer">
+    <ol
+      className="steps"
+      aria-label="Tahapan transfer"
+    >
       {["Penerima", "Nominal", "Konfirmasi"].map((label, i) => (
         <li
           key={label}
@@ -239,6 +288,7 @@ export function Steps({ step }: { step: number }) {
     </ol>
   );
 }
+
 export function StatusPill({ status }: { status: Transaction["status"] }) {
   return (
     <span className={"status-pill status-" + status}>
@@ -250,6 +300,7 @@ export function StatusPill({ status }: { status: Transaction["status"] }) {
     </span>
   );
 }
+
 export function TransactionRow({
   transaction: t,
 }: {

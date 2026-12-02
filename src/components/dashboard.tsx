@@ -1,4 +1,5 @@
 "use client";
+
 import { useState } from "react";
 import Link from "next/link";
 import { useWallet } from "./wallet-shell";
@@ -16,32 +17,41 @@ import {
 import { useRemote } from "@/lib/use-remote";
 import { money } from "@/lib/format";
 import type { PageInfo, Recipient, Transaction } from "@/lib/types";
+
 export default function Dashboard() {
   const { profile, demo } = useWallet();
+
   const { data, loading, error, retry } = useRemote<{
     items: Transaction[];
     pageInfo: PageInfo;
   }>("activity");
+
   const people = useRemote<{ items: Recipient[] }>("recipients");
   const [hidden, setHidden] = useState(false);
   const [today] = useState(() => new Date());
   const transactions = data?.items ?? [];
+
   const successful = transactions.filter(
     (t) =>
       t.status === "success" &&
       new Date(t.date).getTime() >= today.getTime() - 7 * 86_400_000,
   );
+
   const incoming = successful
     .filter((t) => t.direction === "in")
     .reduce((n, t) => n + t.amount, 0);
+
   const outgoing = successful
     .filter((t) => t.direction === "out")
     .reduce((n, t) => n + t.amount, 0);
+
   const days = Array.from({ length: 7 }, (_, i) => {
     const d = new Date(today.getTime() - (6 - i) * 86_400_000);
+
     const key = new Intl.DateTimeFormat("en-CA", {
       timeZone: "Asia/Jakarta",
     }).format(d);
+
     const matches = successful.filter(
       (t) =>
         !Number.isNaN(new Date(t.date).getTime()) &&
@@ -49,6 +59,7 @@ export default function Dashboard() {
           new Date(t.date),
         ) === key,
     );
+
     return {
       label: new Intl.DateTimeFormat("id-ID", {
         weekday: "short",
@@ -62,7 +73,9 @@ export default function Dashboard() {
         .reduce((n, t) => n + t.amount, 0),
     };
   });
+
   const highest = Math.max(1, ...days.flatMap((d) => [d.in, d.out]));
+
   return (
     <>
       <PageHead
@@ -78,7 +91,10 @@ export default function Dashboard() {
       </PageHead>
       <div className="dashboard-grid">
         <div className="stack">
-          <section className="balance-card" aria-label="Saldo dompet">
+          <section
+            className="balance-card"
+            aria-label="Saldo dompet"
+          >
             <div className="balance-head">
               <span>Saldo tersedia</span>
               <button
@@ -126,7 +142,10 @@ export default function Dashboard() {
             {loading ? (
               <Loading />
             ) : error ? (
-              <ErrorNotice message={error} retry={retry} />
+              <ErrorNotice
+                message={error}
+                retry={retry}
+              />
             ) : !transactions.length ? (
               <Empty />
             ) : (
@@ -158,7 +177,10 @@ export default function Dashboard() {
                     .join("; ")}
                 >
                   {days.map((d, i) => (
-                    <div className="bar-group" key={i}>
+                    <div
+                      className="bar-group"
+                      key={i}
+                    >
                       <div
                         className="bar"
                         style={{
@@ -197,14 +219,20 @@ export default function Dashboard() {
           <Panel>
             <div className="panel-head">
               <h2>{demo ? "Kirim lagi" : "Penerima Rewallet"}</h2>
-              <Link className="text-link" href="/transfer">
+              <Link
+                className="text-link"
+                href="/transfer"
+              >
                 Lihat semua
               </Link>
             </div>
             {people.loading ? (
               <p className="field-help">Memuat penerima…</p>
             ) : people.error ? (
-              <ErrorNotice message={people.error} retry={people.retry} />
+              <ErrorNotice
+                message={people.error}
+                retry={people.retry}
+              />
             ) : people.data?.items.length ? (
               <div className="people">
                 {people.data.items.slice(0, 4).map((person) => (
@@ -228,18 +256,27 @@ export default function Dashboard() {
           <Panel>
             <div className="panel-head">
               <h2>Aktivitas terbaru</h2>
-              <Link className="text-link" href="/activity">
+              <Link
+                className="text-link"
+                href="/activity"
+              >
                 Lihat semua
               </Link>
             </div>
             {loading ? (
               <Loading />
             ) : error ? (
-              <ErrorNotice message={error} retry={retry} />
+              <ErrorNotice
+                message={error}
+                retry={retry}
+              />
             ) : transactions.length ? (
-              transactions
-                .slice(0, 3)
-                .map((t) => <TransactionRow key={t.id} transaction={t} />)
+              transactions.slice(0, 3).map((t) => (
+                <TransactionRow
+                  key={t.id}
+                  transaction={t}
+                />
+              ))
             ) : (
               <Empty />
             )}

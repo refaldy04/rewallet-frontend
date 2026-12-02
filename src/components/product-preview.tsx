@@ -1,4 +1,5 @@
 import { Brand, Icon } from "./ui";
+
 export default function ProductPreview() {
   return (
     <div

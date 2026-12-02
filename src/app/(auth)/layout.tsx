@@ -1,5 +1,6 @@
 import { Brand } from "@/components/ui";
 import ProductPreview from "@/components/product-preview";
+
 export default function AuthLayout({
   children,
 }: {

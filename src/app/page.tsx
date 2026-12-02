@@ -4,12 +4,20 @@ import { redirect } from "next/navigation";
 import { readSession } from "@/lib/session";
 import { Brand, Icon, LinkButton } from "@/components/ui";
 import ProductPreview from "@/components/product-preview";
+
 export default async function LandingPage() {
   const session = await readSession();
-  if (session) redirect(session.pinSet ? "/dashboard" : "/onboarding/pin");
+
+  if (session) {
+    redirect(session.pinSet ? "/dashboard" : "/onboarding/pin");
+  }
+
   return (
     <div className="landing">
-      <a className="skip-link" href="#tentang">
+      <a
+        className="skip-link"
+        href="#tentang"
+      >
         Lewati ke konten
       </a>
       <nav
@@ -24,8 +32,15 @@ export default async function LandingPage() {
         </div>
         <div className="landing-nav-actions">
           <LinkButton href="/login">Masuk</LinkButton>
-          <LinkButton href="/sign-up" variant="contained">
-            Daftar <Icon name="next" className="ml-2" />
+          <LinkButton
+            href="/sign-up"
+            variant="contained"
+          >
+            Daftar{" "}
+            <Icon
+              name="next"
+              className="ml-2"
+            />
           </LinkButton>
         </div>
       </nav>
@@ -53,7 +68,10 @@ export default async function LandingPage() {
               >
                 Mulai dengan rewallet
               </LinkButton>
-              <LinkButton href="/login" variant="outlined">
+              <LinkButton
+                href="/login"
+                variant="outlined"
+              >
                 Lihat aplikasinya
               </LinkButton>
             </div>
@@ -76,7 +94,10 @@ export default async function LandingPage() {
             <p className="visual-caption">Pratinjau produk · data contoh</p>
           </div>
         </section>
-        <section className="logo-section" aria-label="Logo ilustrasi">
+        <section
+          className="logo-section"
+          aria-label="Logo ilustrasi"
+        >
           <div className="landing-container">
             <div className="logo-list">
               {["microsoft", "dropbox", "hm", "airbnb", "canon", "dell"].map(
@@ -94,7 +115,10 @@ export default async function LandingPage() {
             <p>Logo ilustrasi. Tidak menunjukkan kemitraan atau afiliasi.</p>
           </div>
         </section>
-        <section id="tentang" className="landing-section landing-container">
+        <section
+          id="tentang"
+          className="landing-section landing-container"
+        >
           <div className="section-heading">
             <p className="eyebrow">TENTANG APLIKASI</p>
             <h2>
@@ -140,7 +164,10 @@ export default async function LandingPage() {
             </article>
           </div>
         </section>
-        <section id="fitur" className="features-section">
+        <section
+          id="fitur"
+          className="features-section"
+        >
           <div className="features-grid landing-section landing-container">
             <div className="feature-visual">
               <ProductPreview />
@@ -169,7 +196,10 @@ export default async function LandingPage() {
                   "Lihat uang masuk dan keluar lewat aktivitas yang rapi. Cari transaksi tanpa perlu menebak.",
                 ],
               ].map(([title, text], i) => (
-                <article className="feature-item" key={title}>
+                <article
+                  className="feature-item"
+                  key={title}
+                >
                   <b>0{i + 1}</b>
                   <div>
                     <h3>{title}</h3>
@@ -180,7 +210,10 @@ export default async function LandingPage() {
             </div>
           </div>
         </section>
-        <section id="cerita" className="landing-section landing-container">
+        <section
+          id="cerita"
+          className="landing-section landing-container"
+        >
           <div className="section-heading">
             <p className="eyebrow">CERITA PENGGUNA</p>
             <h2>

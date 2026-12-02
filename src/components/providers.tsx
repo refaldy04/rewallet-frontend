@@ -1,8 +1,10 @@
 "use client";
+
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { ThemeProvider, createTheme } from "@mui/material/styles";
 import { AppRouterCacheProvider } from "@mui/material-nextjs/v15-appRouter";
+
 const theme = createTheme({
   palette: {
     primary: { main: "#18634a", dark: "#124d3a", contrastText: "#fff" },
@@ -42,8 +44,10 @@ const theme = createTheme({
     },
   },
 });
+
 export default function Providers({ children }: { children: React.ReactNode }) {
   const router = useRouter();
+
   useEffect(() => {
     // Retire the old Redux Persist payload, which could contain a bearer token and PIN.
     try {
@@ -51,16 +55,21 @@ export default function Providers({ children }: { children: React.ReactNode }) {
     } catch {
       /* Storage can be disabled by the browser. */
     }
+
     const navigate = (event: Event) => {
       const path = (event as CustomEvent<string>).detail;
+
       if (path.startsWith("/login?") || path === "/onboarding/pin") {
         router.replace(path);
         router.refresh();
       }
     };
+
     window.addEventListener("rewallet-navigate", navigate);
+
     return () => window.removeEventListener("rewallet-navigate", navigate);
   }, [router]);
+
   return (
     <AppRouterCacheProvider options={{ enableCssLayer: true }}>
       <ThemeProvider theme={theme}>{children}</ThemeProvider>

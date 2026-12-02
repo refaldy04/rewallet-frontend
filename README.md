@@ -29,6 +29,18 @@ Pengujian E2E memakai Chrome desktop dan viewport iPhone melalui Playwright. Ins
 
 Untuk produksi, set **SESSION_SECRET** acak minimal 32 karakter, misalnya hasil `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`. Secret harus sama di semua instance. Gunakan HTTPS. Demo dimatikan di produksi; aktifkan `DEMO_ENABLED=true` hanya untuk preview yang memang membutuhkan simulasi. Jalankan ulang build setelah mengganti konfigurasi ketersediaan form auth/recovery karena beberapa halaman publik diprarender.
 
+## Format kode
+
+Gunakan indentasi 2 spasi dan satu baris kosong untuk memisahkan import, fungsi, percabangan, perulangan, serta blok logika yang panjang. Setiap `if`, `else`, dan perulangan memakai `{}` meskipun hanya berisi satu pernyataan. Tulis setiap deklarasi `const` atau `let` secara terpisah agar batasnya mudah dibaca. Atribut JSX/HTML ditulis satu per baris jika elemen memiliki beberapa atribut.
+
+```sh
+npm run format
+npm run format:check
+npm run lint
+```
+
+`format` menjalankan perbaikan ESLint lalu Prettier; `format:check` memeriksa format tanpa mengubah file. ESLint memeriksa kurung kurawal dan pemisahan blok. `.editorconfig` menyamakan indentasi, encoding UTF-8, dan akhir baris LF di editor yang mendukungnya.
+
 ## Cakupan
 
 - Landing mempertahankan hero, section logo, tentang aplikasi, fitur, testimoni, dan footer. Visual produk mengikuti tema Calm Money. Logo dan testimoni diberi konteks ilustrasi; klaim keamanan, biaya, mitra, serta ketersediaan aplikasi seluler yang belum terverifikasi diganti dengan penjelasan fitur.
@@ -49,18 +61,18 @@ Demo memverifikasi hash PIN di server, membatasi percobaan, dan memakai idempote
 
 `BACKEND_URL` berisi base URL API. Adapter mempertahankan endpoint yang ditemukan dalam repo lama, dengan body URL-encoded dan `Authorization: Bearer` di server:
 
-| Fitur                | Endpoint backend                                                   |
-| -------------------- | ------------------------------------------------------------------ |
-| Masuk / daftar       | `POST /auth/login`, `POST /auth/register`                          |
-| Profil / edit / foto | `GET /profile`, `PATCH /profile/` (foto multipart field `picture`) |
-| Penerima             | `GET /allProfile?search=&page=&limit=8`, `GET /admin/profile/:id`  |
-| Aktivitas            | `GET /historyTransaction?limit=8&page=`                            |
-| Onboarding           | `POST /auth/createPin` dengan PIN dan email dari profil sesi       |
-| Password             | `PATCH /changePassword` dengan `password`, `newpassword`           |
-| Transfer             | `POST /transfer` dengan `Idempotency-Key`                        |
-| Metode isi saldo     | `GET /topup/methods`                                              |
+| Fitur                | Endpoint backend                                                       |
+| -------------------- | ---------------------------------------------------------------------- |
+| Masuk / daftar       | `POST /auth/login`, `POST /auth/register`                              |
+| Profil / edit / foto | `GET /profile`, `PATCH /profile/` (foto multipart field `picture`)     |
+| Penerima             | `GET /allProfile?search=&page=&limit=8`, `GET /admin/profile/:id`      |
+| Aktivitas            | `GET /historyTransaction?limit=8&page=`                                |
+| Onboarding           | `POST /auth/createPin` dengan PIN dan email dari profil sesi           |
+| Password             | `PATCH /changePassword` dengan `password`, `newpassword`               |
+| Transfer             | `POST /transfer` dengan `Idempotency-Key`                              |
+| Metode isi saldo     | `GET /topup/methods`                                                   |
 | Buat isi saldo       | `POST /topup`, body `amount`, `channel_code`, header `Idempotency-Key` |
-| Status isi saldo     | `GET /topups/:id`, `POST /topups/:id/refresh`                      |
+| Status isi saldo     | `GET /topups/:id`, `POST /topups/:id/refresh`                          |
 
 Respons login: `{ result: { token, user_id, pinSet } }`; PIN tidak dikirim ke browser. Profil dapat berupa `{ result: profile }` atau `{ result: [profile] }`. Daftar: `{ result: [...], pageInfo: { totalPages } }`. Sesuaikan adapter bila kontrak deployment berbeda, termasuk izin endpoint lookup penerima yang saat ini mengikuti path lama.
 

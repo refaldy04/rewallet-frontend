@@ -1,4 +1,5 @@
 "use client";
+
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -12,6 +13,7 @@ import { Alert, Button } from "@mui/material";
 import { api } from "@/lib/client";
 import type { Profile } from "@/lib/types";
 import { Brand, Icon, PersonAvatar, type icons } from "./ui";
+
 const navigation: { href: string; label: string; icon: keyof typeof icons }[] =
   [
     { href: "/dashboard", label: "Ringkasan", icon: "dashboard" },
@@ -20,12 +22,15 @@ const navigation: { href: string; label: string; icon: keyof typeof icons }[] =
     { href: "/activity", label: "Aktivitas", icon: "activity" },
     { href: "/profile", label: "Profil", icon: "profile" },
   ];
+
 const WalletContext = createContext<{
   profile: Profile | null;
   refresh: () => Promise<void>;
   demo: boolean;
 }>({ profile: null, refresh: async () => {}, demo: false });
+
 export const useWallet = () => useContext(WalletContext);
+
 export default function WalletShell({
   children,
   demo,
@@ -34,8 +39,10 @@ export default function WalletShell({
   demo: boolean;
 }) {
   const pathname = usePathname();
-  const [profile, setProfile] = useState<Profile | null>(null),
-    [error, setError] = useState("");
+
+  const [profile, setProfile] = useState<Profile | null>(null);
+  const [error, setError] = useState("");
+
   const refresh = useCallback(async () => {
     try {
       setProfile(await api<Profile>("profile"));
@@ -44,25 +51,34 @@ export default function WalletShell({
       setError((e as Error).message);
     }
   }, []);
+
   useEffect(() => {
     let active = true;
+
     api<Profile>("profile").then(
       (p) => {
-        if (active) setProfile(p);
+        if (active) {
+          setProfile(p);
+        }
       },
       (e) => {
-        if (active) setError((e as Error).message);
+        if (active) {
+          setError((e as Error).message);
+        }
       },
     );
+
     return () => {
       active = false;
     };
   }, []);
+
   const current =
     navigation.find(
       (n) => pathname === n.href || pathname.startsWith(n.href + "/"),
     )?.label ??
     (pathname.startsWith("/transactions") ? "Detail aktivitas" : "Dompet saya");
+
   const menu = navigation.map((n) => (
     <Link
       key={n.href}
@@ -77,9 +93,13 @@ export default function WalletShell({
       <span>{n.label}</span>
     </Link>
   ));
+
   return (
     <WalletContext value={{ profile, refresh, demo }}>
-      <a href="#main-content" className="skip-link">
+      <a
+        href="#main-content"
+        className="skip-link"
+      >
         Lewati ke konten
       </a>
       <div className="wallet-shell">
@@ -107,7 +127,10 @@ export default function WalletShell({
         </aside>
         <div className="workspace">
           <header className="topbar">
-            <Link href="/" className="mobile-brand">
+            <Link
+              href="/"
+              className="mobile-brand"
+            >
               rewallet.
             </Link>
             <p className="breadcrumb">
@@ -137,13 +160,19 @@ export default function WalletShell({
               </Link>
             </div>
           </header>
-          <main id="main-content" className="app-main">
+          <main
+            id="main-content"
+            className="app-main"
+          >
             {error && (
               <div className="mb-6">
                 <Alert
                   severity="error"
                   action={
-                    <Button color="inherit" onClick={() => void refresh()}>
+                    <Button
+                      color="inherit"
+                      onClick={() => void refresh()}
+                    >
                       Muat ulang
                     </Button>
                   }
@@ -164,7 +193,10 @@ export default function WalletShell({
               </span>
             </footer>
           </main>
-          <nav className="mobile-nav" aria-label="Navigasi utama mobile">
+          <nav
+            className="mobile-nav"
+            aria-label="Navigasi utama mobile"
+          >
             {menu}
           </nav>
         </div>

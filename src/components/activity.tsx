@@ -1,4 +1,5 @@
 "use client";
+
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useRemote } from "@/lib/use-remote";
@@ -12,14 +13,17 @@ import {
   Panel,
   TransactionRow,
 } from "./ui";
+
 export default function Activity() {
-  const search = useSearchParams(),
-    page = Math.max(1, Number(search.get("page")) || 1),
-    filter = search.get("filter") ?? "all";
+  const search = useSearchParams();
+  const page = Math.max(1, Number(search.get("page")) || 1);
+  const filter = search.get("filter") ?? "all";
+
   const { data, loading, error, retry } = useRemote<{
     items: Transaction[];
     pageInfo: PageInfo;
   }>("activity?page=" + page);
+
   const items = (data?.items ?? []).filter(
     (t) =>
       filter === "all" ||
@@ -27,6 +31,7 @@ export default function Activity() {
       (filter === "out" && t.direction === "out") ||
       (filter === "pending" && t.status === "pending"),
   );
+
   return (
     <>
       <PageHead
@@ -39,7 +44,10 @@ export default function Activity() {
           <h2>Riwayat aktivitas</h2>
           <small>Waktu Indonesia Barat</small>
         </div>
-        <nav className="filter-row" aria-label="Filter aktivitas">
+        <nav
+          className="filter-row"
+          aria-label="Filter aktivitas"
+        >
           {[
             ["all", "Semua"],
             ["in", "Uang masuk"],
@@ -61,9 +69,17 @@ export default function Activity() {
         {loading ? (
           <Loading />
         ) : error ? (
-          <ErrorNotice message={error} retry={retry} />
+          <ErrorNotice
+            message={error}
+            retry={retry}
+          />
         ) : items.length ? (
-          items.map((t) => <TransactionRow key={t.id} transaction={t} />)
+          items.map((t) => (
+            <TransactionRow
+              key={t.id}
+              transaction={t}
+            />
+          ))
         ) : (
           <Empty
             title="Belum ada aktivitas di kategori ini."

@@ -1,4 +1,5 @@
 "use client";
+
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Alert, Button, MenuItem, TextField } from "@mui/material";
@@ -18,35 +19,49 @@ export default function LiveTopup({
   userId?: string;
   topupId?: string;
 }) {
-  const router = useRouter(),
-    { profile } = useWallet();
+  const router = useRouter();
+  const { profile } = useWallet();
+
   const methods = useRemote<TopupMethod[]>(topupId ? null : "topup/methods");
-  const [amount, setAmount] = useState("100000"),
-    [channel, setChannel] = useState("");
+
+  const [amount, setAmount] = useState("100000");
+  const [channel, setChannel] = useState("");
+
   const [intent, setIntent] = useState<TopupIntent | null>(null);
-  const [ready, setReady] = useState(false),
-    [busy, setBusy] = useState(false);
-  const [error, setError] = useState(""),
-    [canEdit, setCanEdit] = useState(false);
+
+  const [ready, setReady] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  const [error, setError] = useState("");
+  const [canEdit, setCanEdit] = useState(false);
+
   const locked = useRef(false);
   const storageKey = `rewallet-topup:${userId}`;
   const paymentId = topupId ?? intent?.id;
+
   const method = methods.data?.find(
     (m) => m.channelCode === (channel || methods.data?.[0]?.channelCode),
   );
 
   useEffect(() => {
     async function restore() {
-      if (!userId) return;
+      if (!userId) {
+        return;
+      }
+
       try {
         const saved = readTopupIntent(sessionStorage.getItem(storageKey));
+
         if (saved) {
           setIntent(saved);
           setAmount(String(saved.amount));
           setChannel(saved.channelCode);
-          if (!topupId && saved.id)
+
+          if (!topupId && saved.id) {
             router.replace(`/top-up?topup_id=${encodeURIComponent(saved.id)}`);
+          }
         }
+
         setReady(true);
       } catch {
         setError(
@@ -54,6 +69,7 @@ export default function LiveTopup({
         );
       }
     }
+
     void restore();
   }, [storageKey, userId, topupId, router]);
 
@@ -61,7 +77,10 @@ export default function LiveTopup({
     (id: string) => {
       try {
         const saved = readTopupIntent(sessionStorage.getItem(storageKey));
-        if (saved?.id === id) sessionStorage.removeItem(storageKey);
+
+        if (saved?.id === id) {
+          sessionStorage.removeItem(storageKey);
+        }
       } catch {
         /* The status page remains usable if browser storage is unavailable. */
       }
@@ -71,38 +90,52 @@ export default function LiveTopup({
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (locked.current || !ready || !userId) return;
+
+    if (locked.current || !ready || !userId) {
+      return;
+    }
+
     let next = intent;
     setError("");
     setCanEdit(false);
+
     try {
       if (!next) {
-        if (!method) throw new Error("Pilih metode pembayaran yang tersedia.");
+        if (!method) {
+          throw new Error("Pilih metode pembayaran yang tersedia.");
+        }
+
         next = {
           key: crypto.randomUUID(),
           amount: topupAmountValue(amount, method),
           channelCode: method.channelCode,
         };
+
         // Persist before sending: a lost response must always reuse the original business payload and key.
         sessionStorage.setItem(storageKey, JSON.stringify(next));
         setIntent(next);
       }
     } catch (e) {
       setError((e as Error).message);
+
       return;
     }
+
     locked.current = true;
     setBusy(true);
+
     try {
       const payment = await api<TopupPayment>("topup", "POST", next);
       const saved = { ...next, id: payment.id };
       setIntent(saved);
+
       // The URL also preserves the ID when storage becomes unavailable after creation.
       try {
         sessionStorage.setItem(storageKey, JSON.stringify(saved));
       } catch {
         /* Continue to status. */
       }
+
       router.replace(`/top-up?topup_id=${encodeURIComponent(payment.id)}`);
     } catch (e) {
       setError(
@@ -110,6 +143,7 @@ export default function LiveTopup({
           ? "Hasil permintaan belum diterima. Periksa permintaan yang sama di bawah; jangan buat pembayaran baru."
           : (e as Error).message,
       );
+
       setCanEdit(
         e instanceof RequestError &&
           e.code !== "UNCERTAIN" &&
@@ -121,7 +155,15 @@ export default function LiveTopup({
     }
   }
 
-  if (paymentId) return <TopupStatus id={paymentId} onSettled={settled} />;
+  if (paymentId) {
+    return (
+      <TopupStatus
+        id={paymentId}
+        onSettled={settled}
+      />
+    );
+  }
+
   return (
     <>
       <PageHead
@@ -133,14 +175,20 @@ export default function LiveTopup({
         <Panel>
           <h2 className="mb-7">Nominal dan metode isi saldo</h2>
           {error && (
-            <Alert severity={intent ? "warning" : "error"} className="mb-5">
+            <Alert
+              severity={intent ? "warning" : "error"}
+              className="mb-5"
+            >
               {error}
             </Alert>
           )}
           {!ready && !error ? (
             <Loading />
           ) : (
-            <form className="form-stack" onSubmit={submit}>
+            <form
+              className="form-stack"
+              onSubmit={submit}
+            >
               {intent && (
                 <Alert severity="info">
                   Ada permintaan isi saldo yang belum selesai. Lanjutkan dengan
@@ -167,7 +215,10 @@ export default function LiveTopup({
               {methods.loading && !intent ? (
                 <Loading />
               ) : methods.error && !intent ? (
-                <ErrorNotice message={methods.error} retry={methods.retry} />
+                <ErrorNotice
+                  message={methods.error}
+                  retry={methods.retry}
+                />
               ) : intent ? (
                 <p>
                   Metode pembayaran: <strong>{intent.channelCode}</strong>
@@ -182,7 +233,10 @@ export default function LiveTopup({
                   required
                 >
                   {methods.data?.map((m) => (
-                    <MenuItem key={m.channelCode} value={m.channelCode}>
+                    <MenuItem
+                      key={m.channelCode}
+                      value={m.channelCode}
+                    >
                       {m.name}
                     </MenuItem>
                   ))}

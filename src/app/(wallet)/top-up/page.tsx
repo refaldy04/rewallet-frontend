@@ -1,5 +1,7 @@
 import Topup from "@/components/topup";
+
 export const metadata = { title: "Isi saldo" };
+
 export default async function Page({
   searchParams,
 }: {
@@ -7,5 +9,11 @@ export default async function Page({
 }) {
   const { topup_id } = await searchParams;
   const id = typeof topup_id === "string" ? topup_id : undefined;
-  return <Topup key={id ?? "new"} topupId={id} />;
+
+  return (
+    <Topup
+      key={id ?? "new"}
+      topupId={id}
+    />
+  );
 }
